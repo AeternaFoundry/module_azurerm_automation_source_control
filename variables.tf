@@ -48,6 +48,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.automation_source_controls : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.automation_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_source_controls : (
         length(trimspace(v.name)) > 0
       )
     ])
@@ -83,7 +91,7 @@ EOT
         contains([for v in ["GitHub", "VsoGit", "VsoTfvc"] : lower(v)], lower(v.source_control_type))
       )
     ])
-    error_message = "must be one of: GitHub, VsoGit, VsoTfvc"
+    error_message = "must be one of: \"GitHub\", \"VsoGit\", \"VsoTfvc\""
   }
   validation {
     condition = alltrue([
@@ -107,8 +115,7 @@ EOT
         contains(["Oauth", "PersonalAccessToken"], v.security.token_type)
       )
     ])
-    error_message = "must be one of: Oauth, PersonalAccessToken"
+    error_message = "must be one of: \"Oauth\", \"PersonalAccessToken\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
